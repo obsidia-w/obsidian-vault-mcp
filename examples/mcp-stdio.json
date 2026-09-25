@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "obsidian-vault": {
+      "command": "node",
+      "args": ["/absolute/path/to/obsidian-vault-mcp/dist/index.js"],
+      "env": {
+        "VAULTS_CONFIG": "/absolute/path/to/obsidian-vault-mcp/config/vaults.local.json"
+      }
+    }
+  }
+}

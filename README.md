@@ -1,0 +1,53 @@
+# Obsidian Multi-Vault MCP
+
+A local TypeScript MCP server for searching and safely managing Markdown notes in an explicit allowlist of Obsidian vaults. It supports stdio for local clients and optional authenticated Streamable HTTP.
+
+## Features
+
+- Search one vault or search across selected/all allowlisted vaults.
+- Read notes, list notes and folders, and find backlinks.
+- Create, append, edit sections, rename notes, update tags, link notes, and manage daily notes.
+- Require explicit vault IDs when multiple vaults are configured.
+- Enforce per-vault read-only settings, safe relative paths, revision checks, backups, and no-delete behavior.
+- Provide a workflow skill for context-based links when an agent saves a note.
+
+## Requirements
+
+- Node.js 22 or newer.
+- An MCP client configured to start a local stdio server, or a secured HTTP deployment.
+
+## Quick start
+
+```sh
+npm ci
+npm test
+cp config/vaults.config.example.json config/vaults.local.json
+```
+
+Edit `config/vaults.local.json` with absolute paths to the vaults you intend to allow. Keep `readOnly: true` until you deliberately enable writes for a vault. Set `VAULTS_CONFIG` in your MCP client's server environment to the absolute path of this JSON file.
+
+```json
+{
+  "mcpServers": {
+    "obsidian-vault": {
+      "command": "node",
+      "args": ["/absolute/path/to/obsidian-vault-mcp/dist/index.js"],
+      "env": {
+        "VAULTS_CONFIG": "/absolute/path/to/obsidian-vault-mcp/config/vaults.local.json"
+      }
+    }
+  }
+}
+```
+
+See `docs/` and `examples/` for tool reference, transport and recovery details. Start with `list_vaults`, then pass the selected vault ID to vault-specific tools.
+
+## Context-based note links
+
+When an agent handles a save request, the included workflow searches the target vault, reads relevant candidate notes, and adds a small set of grounded wiki links with explanations. It avoids weak matches and duplicate links. This is an agent workflow, not a background file watcher. The agent does not automatically edit every counterpart note; Obsidian backlinks expose incoming links.
+
+Install `skills/obsidian-multi-vault/SKILL.md` in the agent's skill directory and configure it for the session. For Hermes, add `obsidian-multi-vault` to `skills.auto_load` in the active profile.
+
+## Privacy
+
+The repository intentionally excludes `config/vaults.local.json`, `.env`, credentials, user-specific Hermes profiles, and personal vault notes. Each user creates a local allowlist from the example file. Search and note contents remain on the machine running the server unless the connected model/client receives the requested tool result.

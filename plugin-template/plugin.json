@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "obsidian-vault-assistant",
+  "version": "1.2.0",
+  "description": "Use a separately connected multi-vault Obsidian MCP server to search, read, edit and organize Markdown notes safely.",
+  "author": { "name": "Local Vault Tools" },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Obsidian Vault Assistant",
+        "shortDescription": "옵시디언 노트 검색, 기록, 연결 및 정리",
+        "longDescription": "별도로 연결한 Obsidian Multi-Vault MCP 도구를 사용해 허용된 여러 Vault의 노트와 데일리노트를 관리합니다. 기본 패키지는 워크플로 스킬이며 로컬 서버를 자동 배포하거나 Vault 연결을 생성하지 않습니다.",
+        "developerName": "Local Vault Tools",
+        "category": "Productivity",
+        "capabilities": ["Interactive"],
+        "defaultPrompt": ["옵시디언에서 MOSFET 노트를 찾아줘.", "오늘 배운 내용을 데일리노트에 정리해줘.", "이 노트의 관련 노트를 찾아 연결해줘."]
+      }
+    }
+  }
+}

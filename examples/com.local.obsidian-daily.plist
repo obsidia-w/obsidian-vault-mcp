@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.local.obsidian-daily</string>
+  <key>ProgramArguments</key><array>
+    <string>/absolute/path/to/node</string>
+    <string>/absolute/path/to/obsidian-vault-mcp/dist/automation.js</string>
+    <string>daily</string>
+    <string>--vault</string>
+    <string>work</string>
+  </array>
+  <key>EnvironmentVariables</key><dict>
+    <key>VAULTS_CONFIG</key><string>/absolute/path/to/obsidian-vault-mcp/config/vaults.local.json</string>
+  </dict>
+  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>8</integer><key>Minute</key><integer>0</integer></dict>
+</dict></plist>

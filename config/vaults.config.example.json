@@ -1,0 +1,18 @@
+{
+  "vaults": {
+    "personal": {
+      "path": "/absolute/path/to/PersonalVault",
+      "displayName": "Personal Vault",
+      "readOnly": true,
+      "dailyFolder": "Daily",
+      "timeZone": "Asia/Seoul"
+    },
+    "study": {
+      "path": "/absolute/path/to/StudyVault",
+      "displayName": "Study Vault",
+      "readOnly": true,
+      "dailyFolder": "Daily",
+      "timeZone": "Asia/Seoul"
+    }
+  }
+}

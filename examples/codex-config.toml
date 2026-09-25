@@ -1,0 +1,7 @@
+# Merge this section into your existing config. Do not replace the whole file.
+[mcp_servers.obsidian-vault]
+command = "node"
+args = ["/absolute/path/to/obsidian-vault-mcp/dist/index.js"]
+
+[mcp_servers.obsidian-vault.env]
+VAULTS_CONFIG = "/absolute/path/to/obsidian-vault-mcp/config/vaults.local.json"
