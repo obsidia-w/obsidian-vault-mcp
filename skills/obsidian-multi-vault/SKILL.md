@@ -49,3 +49,7 @@ Use canonical vault-root wiki paths. Cross-vault related notes may be reported a
 - study Vault의 api.md를 읽어줘.
 - personal과 study Vault의 같은 주제 노트를 비교해줘.
 - personal Vault의 오늘 데일리노트를 보여줘.
+
+## Indexed weekly review v1.6.0
+
+For scheduled maintenance use the separate obsidian-weekly server: review_info → review_begin → review_read → review_search → review_read candidates → review_link → final review_read → review_ack. The server selects up to 10 changed sources and enforces 3 candidates and 3 write attempts per source, 4 searches per source, 12,000-byte bodies, and 60,000 returned characters per run. Never use generic editing tools or administrator mode to bypass a rejected capability. The first index is local-only; later scans update only changed note files. Search returns partial indexed excerpts; read the complete allowed candidate before linking. Do not use the legacy title-only helper for this scheduled workflow. Only explicit user feedback authorizes the separate admin review_feedback tool. Rejected, removed or held relations must not be silently re-added. Original spelling and body formatting remain unchanged. Detailed setup: docs/indexed-review.md in the project root.

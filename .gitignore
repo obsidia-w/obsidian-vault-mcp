@@ -11,3 +11,9 @@ config/vaults.local.json
 weekly-state*.json
 *.args.local.json
 *.corrections.jsonl
+
+# Indexed note contents and relation/feedback records must never be published.
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*

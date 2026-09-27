@@ -13,7 +13,7 @@ A local TypeScript MCP server for searching and safely managing Markdown notes i
 
 ## Requirements
 
-- Node.js 22 or newer.
+- Node.js 22.13 or newer (Node 24 tested).
 - An MCP client configured to start a local stdio server, or a secured HTTP deployment.
 
 ## Quick start
@@ -59,3 +59,7 @@ The repository intentionally excludes `config/vaults.local.json`, `.env`, creden
 ## Managed note format
 
 Version 1.5.0 adds `add_related_note`: preserve user body and YAML, append only to a marked related-notes block, and require current evidence and hashes from both notes. Typo expansions may be recorded privately by the weekly helper without changing the original spelling. See [format and correction workflow](docs/note-format.md). Semantic indexing and an Obsidian sidebar are not included in this version.
+
+## Indexed weekly review (v1.6.0)
+
+The dedicated `dist/review-index.js` server adds local SQLite FTS5 body search, durable relationship feedback, and enforced per-run capabilities. It exposes no generic writes or feedback changes in weekly mode. Unchanged note files are not reread. Initial indexing is local-only and preserves old pending work when a legacy state is supplied. See [setup, limits, privacy, migration and feedback](docs/indexed-review.md). This supersedes the title-only weekly workflow; the old helper remains available for compatibility, not as the scheduled path.
