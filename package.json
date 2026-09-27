@@ -1,6 +1,6 @@
 {
   "name": "obsidian-vault-mcp",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "private": true,
   "type": "module",
   "description": "Bounded local Obsidian vault MCP server with protected writes",

@@ -7,7 +7,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 const { values } = parseArgs({ options: { tool: { type: 'string' }, 'args-file': { type: 'string' }, admin: { type: 'boolean' }, help: { type: 'boolean' } } });
 if (values.help) { console.log('Set VAULTS_CONFIG, REVIEW_VAULT_ID, REVIEW_DATA_DIR. Use --tool review_begin|review_read|review_search|review_link|review_ack|review_status with optional --args-file JSON. --admin is only for explicit user feedback/index management, never the weekly task.'); process.exit(0); }
-const client = new Client({ name: 'review-client', version: '1.6.0' });
+const client = new Client({ name: 'review-client', version: '1.6.1' });
 try {
   if (!values.tool) throw Error('--tool is required.');
   const transport = new StdioClientTransport({ command: process.execPath, args: [fileURLToPath(new URL('../dist/review-index.js', import.meta.url)), ...(values.admin ? ['--admin'] : [])], env: { ...process.env }, stderr: 'pipe' });

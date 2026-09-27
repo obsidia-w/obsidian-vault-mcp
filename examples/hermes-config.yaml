@@ -1,0 +1,26 @@
+# Merge these entries into the active Hermes profile config.yaml.
+# Replace every placeholder path; do not publish your real profile configuration.
+mcp_servers:
+  obsidian-vault:
+    command: /absolute/path/to/node
+    args: [/installed/obsidian-vault-mcp/dist/index.js]
+    enabled: true
+    env:
+      VAULTS_CONFIG: /private/config/vaults.local.json
+  obsidian-weekly:
+    command: /absolute/path/to/node
+    args: [/installed/obsidian-vault-mcp/dist/review-index.js]
+    enabled: true
+    env:
+      VAULTS_CONFIG: /private/config/vaults.local.json
+      REVIEW_VAULT_ID: study
+      REVIEW_DATA_DIR: /private/state/obsidian-review
+    tools:
+      include:
+        - review_info
+        - review_begin
+        - review_status
+        - review_read
+        - review_search
+        - review_link
+        - review_ack

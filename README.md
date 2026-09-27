@@ -63,3 +63,7 @@ Version 1.5.0 adds `add_related_note`: preserve user body and YAML, append only 
 ## Indexed weekly review (v1.6.0)
 
 The dedicated `dist/review-index.js` server adds local SQLite FTS5 body search, durable relationship feedback, and enforced per-run capabilities. It exposes no generic writes or feedback changes in weekly mode. Unchanged note files are not reread. Initial indexing is local-only and preserves old pending work when a legacy state is supplied. See [setup, limits, privacy, migration and feedback](docs/indexed-review.md). This supersedes the title-only weekly workflow; the old helper remains available for compatibility, not as the scheduled path.
+
+## Hermes integration (v1.6.1)
+
+See [Hermes setup and shared review state](docs/hermes-setup.md) and the [two-server configuration example](examples/hermes-config.yaml). This patch documents profile reloads and separates ordinary editing from bounded weekly review.
