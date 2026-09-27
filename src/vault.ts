@@ -261,6 +261,56 @@ export class Vault {
       return old + (old.endsWith('\n') || !old ? '' : eol) + line + eol;
     });
   }
+  addRelated(from: string, to: string, expected: string, targetExpected: string,
+      relation: string, reason: string, sourceQuote: string, targetQuote: string) {
+    this.relative(from); this.relative(to);
+    if (from === to) fail('Self-links are not supported.');
+    if (!['선행 개념', '설명 확장', '적용·예시', '비교', '근거·반례'].includes(relation)) fail('Unknown relationship type.');
+    for (const value of [reason, sourceQuote, targetQuote]) {
+      if (!value.trim() || value.length > 500 || /[\x00-\x1f\x7f]/.test(value)) fail('Reasons and evidence must be nonempty single lines of at most 500 characters.');
+    }
+    const target = this.read(to);
+    if (target.sha256 !== targetExpected) fail('Conflict: target changed after review.');
+    if (!target.content.includes(targetQuote)) fail('Target evidence is not present in the current note.');
+    return this.edit(from, expected, old => {
+      if (!old.includes(sourceQuote)) fail('Source evidence is not present in the current note.');
+      const start = '<!-- obsidian-mcp:related:start -->';
+      const end = '<!-- obsidian-mcp:related:end -->';
+      const starts = [...old.matchAll(/<!-- obsidian-mcp:related:start -->/g)];
+      const ends = [...old.matchAll(/<!-- obsidian-mcp:related:end -->/g)];
+      if (starts.length !== ends.length || starts.length > 1 || (starts.length && starts[0].index! >= ends[0].index!))
+        fail('Managed markers are missing, duplicated, or reversed. Repair the boundaries first.');
+      // Reject markers in code examples or inline text instead of changing an ambiguous region.
+      let fence = ''; let fenceLength = 0;
+      for (const line of old.split(/\r?\n/)) {
+        const f = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+        if (f) {
+          if (!fence) { fence = f[1][0]; fenceLength = f[1].length; }
+          else if (f[1][0] === fence && f[1].length >= fenceLength && !f[2].trim()) fence = '';
+        }
+        if ((line.includes(start) || line.includes(end)) && (fence || (line !== start && line !== end)))
+          fail('Managed markers must be standalone lines outside code blocks.');
+      }
+      if (!starts.length && fence) fail('Close the unfinished code block before adding related notes.');
+      if (starts.length) {
+        const close = ends[0].index!;
+        if (close + end.length < old.length && !/^[\r\n]/.test(old.slice(close + end.length))) fail('Managed end marker is not standalone.');
+      }
+      // Preserve existing user links, including those outside the managed area.
+      const visible = old.replace(/<!--[\s\S]*?-->/g, '').replace(/(`{3,}|~{3,})[\s\S]*?\1/g, '').replace(/(`+)[^\n]*?\1/g, '');
+      const duplicate = [...visible.matchAll(/\[\[([^\]]+)\]\]/g)].some(m =>
+        m[1].split('|')[0].split('#')[0].trim().replace(/\.md$/, '') === to.slice(0, -3));
+      if (duplicate) return old;
+      if (this.read(to).sha256 !== targetExpected) fail('Conflict: target changed during review.');
+      const eol = old.includes('\r\n') ? '\r\n' : '\n';
+      const plain = (value: string) => value.replace(/[\\`*_{}\[\]<>]/g, '\\$&');
+      const entry = [`- [[${to.slice(0, -3)}]]`, `  - 관계: ${relation}`, `  - 이유: ${plain(reason)}`,
+        `  - 근거: 현재 본문 “${plain(sourceQuote)}” · 대상 본문 “${plain(targetQuote)}”`, '  - 상태: AI 제안', ''].join(eol);
+      if (!starts.length) return old + (old && !old.endsWith('\n') ? eol : '') + eol + start + eol + '## 관련 노트' + eol + eol + entry + end + eol;
+      const pos = ends[0].index!;
+      return old.slice(0, pos) + entry + old.slice(pos);
+    });
+  }
   backlinks(target: string, folder = '', offset = 0, limit = 50) {
     this.read(target);
     const { notes, skipped } = this.scanContents(folder);

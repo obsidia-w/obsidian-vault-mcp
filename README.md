@@ -55,3 +55,7 @@ Version 1.4.0 checks filesystem modification metadata before reading any note bo
 ## Privacy
 
 The repository intentionally excludes `config/vaults.local.json`, `.env`, credentials, user-specific Hermes profiles, and personal vault notes. Each user creates a local allowlist from the example file. Search and note contents remain on the machine running the server unless the connected model/client receives the requested tool result.
+
+## Managed note format
+
+Version 1.5.0 adds `add_related_note`: preserve user body and YAML, append only to a marked related-notes block, and require current evidence and hashes from both notes. Typo expansions may be recorded privately by the weekly helper without changing the original spelling. See [format and correction workflow](docs/note-format.md). Semantic indexing and an Obsidian sidebar are not included in this version.

@@ -19,7 +19,7 @@ if (values.help) {
   process.exit(0);
 }
 
-const client = new Client({ name: 'obsidian-weekly-review', version: '1.4.0' });
+const client = new Client({ name: 'obsidian-weekly-review', version: '1.5.0' });
 let lock;
 let lockPath;
 try {
@@ -122,13 +122,32 @@ try {
     await saveState();
     console.log(JSON.stringify({ acknowledged: args.path, sha256: note.sha256 }));
   } else {
-    const allowed = new Set(['list_vaults', 'list_notes', 'list_folders', 'read_note', 'search_note_titles', 'link_notes']);
+    const allowed = new Set(['list_vaults', 'list_notes', 'list_folders', 'read_note', 'search_note_titles', 'link_notes', 'add_related_note']);
     if (!allowed.has(values.tool) || !values['args-file']) throw Error('call requires an allowed --tool and --args-file.');
     const args = JSON.parse(await fs.readFile(values['args-file'], 'utf8'));
     if (args.vault && args.vault !== values.vault) throw Error('Cross-vault call is forbidden.');
     if (values.tool === 'link_notes' && (typeof args.reason !== 'string' || !args.reason.trim())) throw Error('Weekly links require a concrete relationship reason.');
     if (values.tool === 'search_note_titles') {
       if (typeof args.query !== 'string' || !args.query.trim()) throw Error('A nonempty title query is required.');
+      if (args.original_query !== undefined) {
+        if (!values.state || !path.isAbsolute(values.state)) throw Error('Search correction recording requires an absolute --state path outside the vault.');
+        if (typeof args.original_query !== 'string' || !args.original_query.trim() || args.original_query.length > 200 ||
+            typeof args.correction_reason !== 'string' || !args.correction_reason.trim() || args.correction_reason.length > 500 || args.query.length > 200)
+          throw Error('Correction requires original_query, query and a bounded correction_reason.');
+        const source = await call('read_note', { path: args.source });
+        if (source.sha256 !== args.source_sha256 || !source.content.includes(args.original_query)) throw Error('Correction source changed or original text is absent.');
+        await fs.mkdir(path.dirname(values.state), { recursive: true, mode: 0o700 });
+        const { constants } = await import('node:fs');
+        const log = await fs.open(values.state + '.corrections.jsonl', constants.O_WRONLY | constants.O_APPEND | constants.O_CREAT | constants.O_NOFOLLOW, 0o600);
+        try {
+          const stat = await log.stat();
+          if (!stat.isFile() || stat.nlink !== 1 || stat.size > 5 * 1024 * 1024) throw Error('Correction log must be a bounded regular private file.');
+          await log.chmod(0o600);
+          await log.writeFile(JSON.stringify({ vault: values.vault, path: args.source, sha256: source.sha256,
+            original: args.original_query, proposed: args.query, reason: args.correction_reason,
+            status: 'search-only', recordedAt: new Date().toISOString() }) + '\n');
+        } finally { await log.close(); }
+      }
       const { notes } = await metadata();
       const matches = notes.filter(n => n.path.toLocaleLowerCase().includes(args.query.toLocaleLowerCase()));
       console.log(JSON.stringify({ vault: values.vault, matches: matches.slice(0, 5), total: matches.length, titleOnly: true, bodyReads: 0 }));
@@ -141,7 +160,7 @@ try {
         if (Buffer.byteLength(result.content, 'utf8') > 12000) throw Error('Note grew beyond the byte limit; skip this revision.');
         console.log(JSON.stringify(result));
       }
-    } else if (values.tool === 'link_notes') {
+    } else if (values.tool === 'link_notes' || values.tool === 'add_related_note') {
       const result = await call(values.tool, args);
       console.log(JSON.stringify({ path: result.path, vault: result.vault, sha256: result.sha256 }));
     } else {

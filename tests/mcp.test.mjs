@@ -15,7 +15,7 @@ function root(t) { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'obsidian-m
 const decode = r => { assert.ok(!r.isError, JSON.stringify(r)); return JSON.parse(r.content[0].text); };
 async function exercise(client) {
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 15); assert.ok(!tools.some(t => /delete/.test(t.name)));
+  assert.equal(tools.length, 16); assert.ok(!tools.some(t => /delete/.test(t.name)));
   assert.equal(tools.find(t => t.name === 'read_note').annotations.readOnlyHint, true);
   assert.equal(decode(await client.callTool({ name: 'list_vaults', arguments: {} })).total, 1);
   let note = decode(await client.callTool({ name: 'create_note', arguments: { path: 'Notes/a.md', content: '# A\noriginal' } }));
@@ -39,6 +39,8 @@ async function exercise(client) {
   const same = await call('link_notes', { source: note.path, target: 'Notes/b.md', label: 'alias', reason: 'comparison: test target', expected_sha256: note.sha256 });
   assert.equal(same.sha256, note.sha256);
   assert.equal((await call('find_backlinks', { path: 'Notes/b.md' })).total, 1);
+  const managed = await call('add_related_note', { source: 'Notes/b.md', target: note.path, expected_sha256: (await call('read_note', {path:'Notes/b.md'})).sha256, target_sha256: note.sha256, relation: '비교', reason: 'Test relationship', source_quote: 'target', target_quote: 'replacement' });
+  assert.ok(managed.content.includes('<!-- obsidian-mcp:related:start -->'));
   assert.equal((await call('list_notes', {})).total, 2);
   assert.deepEqual((await call('list_folders', {})).folders, ['Notes']);
   assert.equal((await call('rename_note', { path: note.path, new_path: 'Notes/c.md', expected_sha256: note.sha256 })).to, 'Notes/c.md');

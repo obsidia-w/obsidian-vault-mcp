@@ -47,6 +47,13 @@ test('weekly MCP scan, bounded linking, exact acknowledgement and conflict handl
   await assert.rejects(run('call', { query: 'application' }, ['--tool', 'search_notes']), /allowed/);
   await assert.rejects(run('call', { path: 'b.md' }, ['--tool', 'find_backlinks']), /allowed/);
   const a = await run('call', { path: 'a.md' }, ['--tool', 'read_note']);
+  const corrected = await run('call', { query: 'b', original_query: 'application', correction_reason: 'Test-only search expansion', source: 'a.md', source_sha256: a.sha256 }, ['--tool', 'search_note_titles']);
+  assert.ok(corrected.matches.some(n => n.path === 'b.md'));
+  const audit = JSON.parse((await fs.readFile(state + '.corrections.jsonl', 'utf8')).trim());
+  assert.equal(audit.status, 'search-only');
+  assert.equal((await run('call', { path: 'a.md' }, ['--tool', 'read_note'])).sha256, a.sha256);
+  await assert.rejects(run('call', { query: 'b', original_query: 'absent text', correction_reason: 'test', source: 'a.md', source_sha256: a.sha256 }, ['--tool', 'search_note_titles']), /absent/);
+
   await assert.rejects(run('call', { source: 'a.md', target: 'b.md', expected_sha256: a.sha256 }, ['--tool', 'link_notes']), /require a concrete/);
   await assert.rejects(run('call', { path: 'a.md' }, ['--tool', 'rename_note']), /allowed/);
   await assert.rejects(run('call', { path: 'a.md', vault: 'other' }, ['--tool', 'read_note']), /Cross-vault/);
