@@ -5,3 +5,8 @@ dist/
 *.log
 sample-vault/.obsidian-mcp-*
 config/vaults.local.json
+
+# Private review metadata and arguments belong outside this repository.
+.weekly-state/
+weekly-state*.json
+*.args.local.json

@@ -48,6 +48,10 @@ When an agent handles a save request, the included workflow searches the target 
 
 Install `skills/obsidian-multi-vault/SKILL.md` in the agent's skill directory and configure it for the session. For Hermes, add `obsidian-multi-vault` to `skills.auto_load` in the active profile.
 
+## Weekly maintenance
+
+Version 1.3.0 adds a local MCP client helper that detects changed or unreviewed notes without returning all note contents to the model. Schedule the bounded workflow in one agent, such as Codex or Hermes. The helper does not create a schedule by itself. See [weekly review and token budget](docs/weekly-review.md) for the note structure, setup, state handling, limits, and agent instructions.
+
 ## Privacy
 
 The repository intentionally excludes `config/vaults.local.json`, `.env`, credentials, user-specific Hermes profiles, and personal vault notes. Each user creates a local allowlist from the example file. Search and note contents remain on the machine running the server unless the connected model/client receives the requested tool result.
