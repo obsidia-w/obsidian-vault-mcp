@@ -15,7 +15,7 @@ function root(t) { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'obsidian-m
 const decode = r => { assert.ok(!r.isError, JSON.stringify(r)); return JSON.parse(r.content[0].text); };
 async function exercise(client) {
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 14); assert.ok(!tools.some(t => /delete/.test(t.name)));
+  assert.equal(tools.length, 15); assert.ok(!tools.some(t => /delete/.test(t.name)));
   assert.equal(tools.find(t => t.name === 'read_note').annotations.readOnlyHint, true);
   assert.equal(decode(await client.callTool({ name: 'list_vaults', arguments: {} })).total, 1);
   let note = decode(await client.callTool({ name: 'create_note', arguments: { path: 'Notes/a.md', content: '# A\noriginal' } }));

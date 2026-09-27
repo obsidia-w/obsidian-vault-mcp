@@ -172,6 +172,23 @@ export class Vault {
     const all = this.scan(folder);
     return { notes: all.notes.slice(offset, offset + limit), total: all.notes.length, next_offset: offset + limit < all.notes.length ? offset + limit : null, skipped: all.skipped };
   }
+  metadata(input: string) {
+    const p = this.resolve(input);
+    const fd = fs.openSync(p, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
+    try {
+      const st = fs.fstatSync(fd, { bigint: true });
+      if (!st.isFile() || st.nlink !== 1n || st.size > BigInt(MAX_BYTES)) fail('Note must be a regular, unlinked file of at most 1 MiB.');
+      return { path: input, size: Number(st.size), modified_at: new Date(Number(st.mtimeNs / 1000000n)).toISOString(),
+        stamp: `${st.mtimeNs}:${st.ctimeNs}:${st.size}:${st.dev}:${st.ino}` };
+    } finally { fs.closeSync(fd); }
+  }
+  listMetadata(folder = '', offset = 0, limit = 100) {
+    const all = this.scan(folder); const skipped = [...all.skipped];
+    const notes = all.notes.slice(offset, offset + limit).flatMap(file => {
+      try { return [this.metadata(file)]; } catch { skipped.push(file); return []; }
+    });
+    return { notes, total: all.notes.length, next_offset: offset + limit < all.notes.length ? offset + limit : null, skipped };
+  }
   folders(folder = '', offset = 0, limit = 100) {
     const all = this.scan(folder);
     return { folders: all.folders.slice(offset, offset + limit), total: all.folders.length, next_offset: offset + limit < all.folders.length ? offset + limit : null, skipped: all.skipped };

@@ -50,7 +50,7 @@ Install `skills/obsidian-multi-vault/SKILL.md` in the agent's skill directory an
 
 ## Weekly maintenance
 
-Version 1.3.0 adds a local MCP client helper that detects changed or unreviewed notes without returning all note contents to the model. Schedule the bounded workflow in one agent, such as Codex or Hermes. The helper does not create a schedule by itself. See [weekly review and token budget](docs/weekly-review.md) for the note structure, setup, state handling, limits, and agent instructions.
+Version 1.4.0 checks filesystem modification metadata before reading any note body. The first scan establishes a metadata-only baseline; only subsequently new or changed notes enter the review queue. Weekly candidate discovery uses titles/paths, avoiding full-vault content and backlink scans. At most three relevant candidate bodies may be read to validate relationships. Schedule the bounded workflow in one agent, such as Codex or Hermes. The helper does not create a schedule by itself. See [weekly review and token budget](docs/weekly-review.md) for the note structure, setup, state handling, limits, and agent instructions.
 
 ## Privacy
 
