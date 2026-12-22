@@ -2,7 +2,7 @@
   "interface": {
     "displayName": "Obsidian Vault Assistant",
     "shortDescription": "옵시디언 노트 검색, 기록, 연결 및 정리",
-    "longDescription": "별도로 연결한 Obsidian Multi-Vault MCP 도구를 사용해 허용된 여러 Vault의 노트와 데일리노트를 관리합니다. 기본 패키지는 워크플로 스킬이며 로컬 서버를 자동 배포하거나 Vault 연결을 생성하지 않습니다.",
+    "longDescription": "별도로 연결한 Obsidian Multi-Vault MCP 도구를 사용해 허용된 여러 Vault의 노트와 데일리노트를 관리합니다. 공식 옵시디언 커넥터를 별도로 설치해 포맷 안내에 함께 사용하는 것을 권장합니다. 기본 패키지는 워크플로 스킬이며 로컬 서버를 자동 배포하거나 Vault 연결을 생성하지 않습니다.",
     "developerName": "Local Vault Tools",
     "category": "Productivity",
     "capabilities": ["Interactive"],

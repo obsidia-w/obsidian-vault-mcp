@@ -3,6 +3,7 @@ import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { Vault, VaultError } from './vault.js';
+import { reviewFilename, reviewIdentity } from './review-identity.js';
 
 const digest = (s: string) => createHash('sha256').update(s).digest('hex');
 const fail = (s: string): never => { throw new VaultError(s); };
@@ -33,7 +34,7 @@ export class ReviewStore {
     const dir = fs.realpathSync(directory);
     if (dir === vault.root || dir.startsWith(vault.root + path.sep)) fail('Review storage must be outside the vault.');
     fs.chmodSync(dir, 0o700);
-    const file = path.join(dir, `${vaultId}-${digest(vault.root).slice(0, 16)}.sqlite`);
+    const file = path.join(dir, reviewFilename(vaultId, vault));
     if (!fs.existsSync(file)) fs.closeSync(fs.openSync(file, 'wx', 0o600));
     for (const suffix of ['', '-journal', '-wal', '-shm']) {
       if (!fs.existsSync(file + suffix)) continue;
@@ -55,7 +56,11 @@ export class ReviewStore {
       CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, time INTEGER NOT NULL, kind TEXT NOT NULL, data TEXT NOT NULL);`);
     const schema = this.setting('schema');
     if (schema && schema !== '1') fail('Unsupported review schema.');
+    const identity = reviewIdentity(vaultId, vault);
+    const bound = this.setting('vault_identity');
+    if (bound && bound !== identity) { this.db.close(); fail('Review database belongs to a different vault.'); }
     this.put('schema', '1');
+    if (!bound) this.put('vault_identity', identity);
   }
   close() { this.db.close(); }
   private one(sql: string, ...params: any[]): Row | undefined { return this.db.prepare(sql).get(...params) as Row | undefined; }
@@ -179,6 +184,7 @@ export class ReviewStore {
         }
       }
       this.reconcile(); this.put('initialized', '1');
+      this.put('last_sync_iso', new Date(this.now()).toISOString());
       return { vault: this.vaultId, baselineEstablished: baseline, scanned: metadata.length, indexedChanges: changed, bodyReads, localBytesRead: bytes,
         pending: this.one('SELECT count(*) AS n FROM notes WHERE present=1 AND pending=1')!.n,
         deferredLongNotes: this.one('SELECT count(*) AS n FROM notes WHERE present=1 AND pending=1 AND size>?', REVIEW_LIMITS.bytes)!.n,
