@@ -2,6 +2,14 @@
 
 A local TypeScript MCP server for searching and safely managing Markdown notes in an explicit allowlist of Obsidian vaults. It supports stdio for local clients and optional authenticated Streamable HTTP.
 
+## Recommended companion: official Obsidian Connector
+
+**We recommend installing the official Obsidian Connector alongside this MCP server.** 공식 옵시디언 커넥터를 설치해 이 MCP와 함께 사용하는 것을 권장합니다. Install the **Obsidian** plugin from your agent’s directory using [Obsidian’s installation guide](https://obsidian.md/help/connectors). It is optional: installing either component does not install or configure the other.
+
+The [official skills](https://github.com/obsidianmd/obsidian-skills/blob/main/plugins/obsidian/README.md) teach the agent Obsidian Markdown, Bases, and JSON Canvas. This independent MCP server supplies scoped vault tools and protected writes. Use the skills for format guidance; route vault operations through the MCP rather than granting a second, unrestricted write path. The CLI skill needs a running Obsidian app with its CLI enabled; the local Markdown MCP does not.
+
+**Design, not a released feature:** [Connector integration and personal memory retrieval (한국어)](docs/connector-integration.ko.md) describes retrieving up to three relevant memories with evidence and optionally exporting them to a new Canvas. Neither tool ships in v1.6.1.
+
 ## Features
 
 - Search one vault or search across selected/all allowlisted vaults.
