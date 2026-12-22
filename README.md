@@ -8,7 +8,7 @@ A local TypeScript MCP server for searching and safely managing Markdown notes i
 
 The [official skills](https://github.com/obsidianmd/obsidian-skills/blob/main/plugins/obsidian/README.md) teach the agent Obsidian Markdown, Bases, and JSON Canvas. This independent MCP server supplies scoped vault tools and protected writes. Use the skills for format guidance; route vault operations through the MCP rather than granting a second, unrestricted write path. The CLI skill needs a running Obsidian app with its CLI enabled; the local Markdown MCP does not.
 
-**Available on the connector integration branch (not a tagged release):** `recall_context` returns up to three current excerpts from one opted-in vault and its approved folders. `export_context_canvas` writes one new `.canvas`, only when requested, under a configured output folder. Both tools use local stdio, not HTTP. Canvas export currently requires Linux; compatibility with the Obsidian desktop app has not been tested. [Setup and design (한국어)](docs/connector-integration.ko.md).
+**Available on `main` (not yet in a tagged release):** `recall_context` returns up to three current excerpts from one opted-in vault and its approved folders. `export_context_canvas` writes one new `.canvas`, only when requested, under a configured output folder. Both tools use local stdio, not HTTP. Canvas export currently requires Linux; compatibility with the Obsidian desktop app has not been tested. [Setup and design (한국어)](docs/connector-integration.ko.md).
 
 ## Features
 
